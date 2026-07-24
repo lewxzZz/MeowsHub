@@ -5403,7 +5403,7 @@ Components.TitleBar=function(Config)
         end
         TitleBar.Frame=New("Frame",{Size=UDim2.new(1,0,0,40),BackgroundTransparency=1,Parent=Config.Parent})
         TitleBar.Frame:ClearAllChildren()
-        New("ImageLabel",{Image="rbxassetid://15435099885",Size=UDim2.fromOffset(20,20),AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,14,0.5,0),BackgroundTransparency=1,Parent=TitleBar.Frame},{New("UIAspectRatioConstraint",{AspectRatio=1,AspectType=Enum.AspectType.FitWithinMaxSize})})
+        New("ImageLabel",{Image="rbxassetid://94474545042868",Size=UDim2.fromOffset(20,20),AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,14,0.5,0),BackgroundTransparency=1,Parent=TitleBar.Frame},{New("UIAspectRatioConstraint",{AspectRatio=1,AspectType=Enum.AspectType.FitWithinMaxSize})})
         New("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,42,0.5,0),Size=UDim2.new(1,-160,0,16),BackgroundTransparency=1,Parent=TitleBar.Frame},{
                 New("UIListLayout",{Padding=UDim.new(0,6),FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Center}),
                 New("TextLabel",{RichText=true,Text=Config.Title,FontFace=Font.new("rbxasset://fonts/families/GothamSSm.json",Enum.FontWeight.SemiBold,Enum.FontStyle.Normal),TextSize=13,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,Size=UDim2.fromScale(0,1),AutomaticSize=Enum.AutomaticSize.X,BackgroundTransparency=1,AutoLocalize=false,LayoutOrder=1,ThemeTag={TextColor3="Text"}}),
@@ -6042,7 +6042,7 @@ ElementsTable.InfoDev = (function()
                         New("UICorner", { CornerRadius = UDim.new(1, 0) }),
                 })
                 New("ImageLabel", {
-                        Image           = Config.Avatar or "rbxassetid://15435099885",
+                        Image           = Config.Avatar or "rbxassetid://94474545042868",
                         Size            = UDim2.fromScale(1, 1),
                         BackgroundTransparency = 1,
                         Parent          = AvatarBg,
@@ -6351,7 +6351,7 @@ ElementsTable.Discord = (function()
                         New("UICorner", { CornerRadius = UDim.new(1, 0) }),
                 })
                 New("ImageLabel", {
-                        Image           = Config.Avatar or "rbxassetid://15435099885",
+                        Image           = Config.Avatar or "rbxassetid://94474545042868",
                         Size            = UDim2.fromScale(1, 1),
                         BackgroundTransparency = 1,
                         Parent          = IconBg,
@@ -7520,7 +7520,7 @@ function Library:CreateWindow(Config)
         local PidUi=Instance.new("ScreenGui");local Main=Instance.new("ImageButton");local UICorner=Instance.new("UICorner")
         PidUi.Name="CoreScripts";PidUi.Parent=game:GetService("CoreGui");PidUi.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
         Main.Name="Main";Main.Parent=PidUi;Main.BackgroundColor3=Color3.fromRGB(33,33,33);Main.BorderColor3=Color3.fromRGB(0,0,0)
-        Main.BorderSizePixel=0;Main.ClipsDescendants=true;Main.Position=UDim2.new(0.081166774,0,0.0841463208,0);Main.Size=UDim2.new(0,50,0,50);Main.Image="http://www.roblox.com/asset/?id=15435099885"
+        Main.BorderSizePixel=0;Main.ClipsDescendants=true;Main.Position=UDim2.new(0.081166774,0,0.0841463208,0);Main.Size=UDim2.new(0,50,0,50);Main.Image="http://www.roblox.com/asset/?id=94474545042868"
         local function MakeDraggable(top,object)
                 local Dragging,DragInput,DragStart,StartPosition=nil,nil,nil,nil
                 local function Update(input)
@@ -7855,9 +7855,9 @@ AboutSection:AddInfoDev("DevCard", {
 AboutSection:AddDiscord("DiscordCard", {
     ServerName  = "PMT Community",
     Description = "Join to receive updates, support, and interact with the community.",
-    Avatar      = "rbxassetid://94474545042868",
+    Avatar      = "rbxassetid://72621360215118",
     InviteLink  = _G.Discord,
---    Banner   = "rbxassetid://94474545042868",
+--    Banner   = "rbxassetid://72621360215118",
 })
 
 Status:AddParagraph({Title = "Information Client", Content = ""})
