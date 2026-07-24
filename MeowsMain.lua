@@ -20490,7 +20490,7 @@ end
 loadstring(game:HttpGet('https://raw.githubusercontent.com/AlexHerrySeek/AppleHub/refs/heads/main/ConfigMisc'))()
 local LibWindow = Library:Window({
     Title = 'MEOWS HUB | '.. _G.Title,
-    SubTitle = 'By Nguyễn Minh Nhật >_<',
+    SubTitle = 'By Lewx',
 })
 
 local Status = LibWindow:NewPage({
@@ -31046,7 +31046,7 @@ Setting:Button({
         local rawName = (_iConfigName.Text or ""):gsub("^%s+", ""):gsub("%s+$", "")
         local name = rawName:gsub("[^%w_%- ]", "")
         if name == "" then
-            Library:Notify({Title = 'MEOWS Hub', Message = KhanhThy('setting.config_name_empty'), Duration = 4})
+            Library:Notify({Title = 'Apple Hub', Message = KhanhThy('setting.config_name_empty'), Duration = 4})
             return
         end
 
@@ -31069,7 +31069,7 @@ Setting:Button({
         _dConfigList:Select(name)
         _lblActiveConfig.Desc = name
 
-        Library:Notify({Title = 'MEOWS Hub', Message = KhanhThy('setting.config_created'), Duration = 4})
+        Library:Notify({Title = 'Apple Hub', Message = KhanhThy('setting.config_created'), Duration = 4})
     end,
 })
 
@@ -31079,13 +31079,13 @@ Setting:Button({
     Callback = function()
         local name = _dConfigList.Value
         if not name or name == "" then
-            Library:Notify({Title = 'MEOWS Hub', Message = KhanhThy('setting.config_not_selected'), Duration = 4})
+            Library:Notify({Title = 'Apple Hub', Message = KhanhThy('setting.config_not_selected'), Duration = 4})
             return
         end
 
         local path = ConfigsFolder .. "/" .. name .. ".json"
         if not (isfile and isfile(path)) then
-            Library:Notify({Title = 'MEOWS Hub', Message = KhanhThy('setting.config_not_selected'), Duration = 4})
+            Library:Notify({Title = 'Apple Hub', Message = KhanhThy('setting.config_not_selected'), Duration = 4})
             return
         end
 
@@ -31096,7 +31096,7 @@ Setting:Button({
         SaveSettings()
         _lblActiveConfig.Desc = name
 
-        Library:Notify({Title = 'MEOWS Hub', Message = KhanhThy('setting.config_loaded'), Duration = 6})
+        Library:Notify({Title = 'Apple Hub', Message = KhanhThy('setting.config_loaded'), Duration = 6})
     end,
 })
 
@@ -31106,7 +31106,7 @@ Setting:Button({
     Callback = function()
         local name = _dConfigList.Value
         if not name or name == "" then
-            Library:Notify({Title = 'MEOWS Hub', Message = KhanhThy('setting.config_not_selected'), Duration = 4})
+            Library:Notify({Title = 'Apple Hub', Message = KhanhThy('setting.config_not_selected'), Duration = 4})
             return
         end
 
@@ -31131,7 +31131,7 @@ Setting:Button({
                     end
 
                     _dConfigList:Refresh(ListConfigs())
-                    Library:Notify({Title = 'MEOWS Hub', Message = KhanhThy('setting.config_deleted'), Duration = 4})
+                    Library:Notify({Title = 'Apple Hub', Message = KhanhThy('setting.config_deleted'), Duration = 4})
                 end },
             },
         })
@@ -31226,7 +31226,7 @@ local _dFont = Setting:Dropdown({
         ApplyGlobalFont(_FontEnumMap[code])
 
         if _FontNoCJK[code] and (_G.LangCode == 'zh' or _G.LangCode == 'th') then
-            Library:Notify({Title = 'MEOWS Hub', Message = KhanhThy('setting.font_cjk_warning'), Duration = 6})
+            Library:Notify({Title = 'Apple Hub', Message = KhanhThy('setting.font_cjk_warning'), Duration = 6})
         end
     end,
 })
