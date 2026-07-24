@@ -7680,7 +7680,7 @@ local Window = Fluent:CreateWindow({
     TabWidth = 160,
     Size = UDim2.fromOffset(560, 400),
     Acrylic = false,
-    Theme = "Dark",
+    Theme = "Amethyst Maru",
     MinimizeKey = Enum.KeyCode.LeftControl,
 })
 
@@ -9610,7 +9610,7 @@ local Net = RS:WaitForChild('Modules'):WaitForChild('Net')
 local CraftRemote = Net:WaitForChild('RF/Craft')
 local JobsRemote = Net:WaitForChild('RF/JobsRemoteFunction')
 local ToolAbilities = Net:WaitForChild('RF/JobToolAbilities')
-local LogoID = 'rbxassetid://15707987574'
+local LogoID = 'rbxassetid://94474545042868'
 
 function NotifyNightMystic(texto)
     task.spawn(function()
