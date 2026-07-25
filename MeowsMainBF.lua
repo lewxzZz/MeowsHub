@@ -7675,12 +7675,12 @@ return Library, SaveManager, InterfaceManager, TranslateManager
 ]==])()
 
 local Window = Fluent:CreateWindow({
-    Title = 'MEOWS HUB',
+    Title = 'Meows Hub [Beta]',
     SubTitle = 'by Lewx',
     TabWidth = 160,
     Size = UDim2.fromOffset(560, 400),
     Acrylic = false,
-    Theme = "Amethyst Maru",
+    Theme = "Dark",
     MinimizeKey = Enum.KeyCode.LeftControl,
 })
 
@@ -7690,7 +7690,7 @@ local Status = Window:AddTab({
 })
 
 local Farm = Window:AddTab({
-    Title = 'Tab Farming',
+    Title = 'Farming',
     Icon = "",
 })
 
@@ -7755,7 +7755,7 @@ local Esp = Window:AddTab({
 })
 
 local Teleport = Window:AddTab({
-    Title = 'Tab Teleport',
+    Title = 'Teleport',
     Icon = "",
 })
 
@@ -19612,7 +19612,7 @@ end)
 
 local Message = ""
 pcall(function()
-    Message = game:HttpGet("https://raw.githubusercontent.com/AlexHerrySeek/AppleHub/refs/heads/main/Notifications")
+    Message = game:HttpGet("https://raw.githubusercontent.com/lewxzZz/Notifications/refs/heads/main/MeowsHub")
 end)
 KhThy:NotiSea("<Color=Red>WELCOME TO<Color=/> <Color=Green>MEOWS HUB<Color=/> <Color=Yellow>!<Color=/>")
 wait(5)
