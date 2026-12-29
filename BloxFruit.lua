@@ -6,43 +6,58 @@
   ██║╚██╔╝██║██╔══╝  ██║   ██║██║███╗██║╚════██║
   ██║ ╚═╝ ██║███████╗╚██████╔╝╚███╔███╔╝███████║
   ╚═╝     ╚═╝╚══════╝ ╚═════╝  ╚══╝╚══╝ ╚══════╝
-        M E O W S   H U B  •  b y  L E W X   v0.1
+        M E O W S   H U B  •  b y  L E W X   v2.0.0
+        Blox Fruits  |  Liquid Glass UI  |  Rainbow LED
+===============================================================================
+
+  - Giao diện mới: Liquid Glass (kính lỏng) + viền LED 7 màu chạy quanh
+  - Logo: mèo pixel (dựng lại từ ảnh gốc)
+  - Đổi TOÀN BỘ chữ "Teddy Hub" -> "Meows Hub by Lewx", xoá link discord/youtube
+  - Toàn bộ chức năng của script gốc được giữ nguyên (engine gốc chạy y hệt)
+
+  * Không cần sửa gì trong file này ngoài bảng CONFIG bên dưới.
 ===============================================================================
 ]]
 
+-- ============================================================================
+--  CONFIG  —  sửa ở đây là xong
+-- ============================================================================
 local CONFIG = {
 	HubName          = "Meows Hub by Lewx",
 	HubTag           = "MEOWS HUB // LEWX",
-	Version          = "0.1 Beta",
+	Version          = "2.0.0",
 
-
+	-- ---------- Giao diện ----------
 	LiquidGlass      = true,
-	GlassTint        = Color3.fromRGB(14, 16, 28),
-	GlassAlpha       = 0.20,          
+	GlassTint        = Color3.fromRGB(12, 14, 26),
+	GlassAlpha       = 0.24,          -- nền kính (càng nhỏ càng đục)
 	GlassCorner      = 18,
 	GlassStroke      = Color3.fromRGB(255, 255, 255),
-	GlassStrokeAlpha = 0.72,
-	TextMain         = Color3.fromRGB(238, 242, 255),
-	TextSub          = Color3.fromRGB(150, 163, 205),
+	GlassStrokeAlpha = 0.65,
+	TextMain         = Color3.fromRGB(240, 244, 255),
+	TextSub          = Color3.fromRGB(158, 170, 210),
 	Accent           = Color3.fromRGB(255, 126, 206),
 
-	RainbowBorder    = true,      
-	RainbowSpeed     = 0.28,
-	RainbowThickness = 2,
-	LEDChase         = true,      
+	RainbowBorder    = true,          -- viền LED 7 màu chạy quanh
+	RainbowSpeed     = 0.35,          -- tốc độ chạy màu
+	RainbowThickness = 2.2,           -- độ dày viền LED
 
-	ScreenBlur       = true,          
-	BlurSize         = 12,
+	ScreenBlur       = true,          -- blur nền game (cảm giác kính lỏng)
+	BlurSize         = 14,
 
 	-- ---------- Rebrand ----------
-	RenameOriginalUI = true,          
-	RemoveDiscordYT  = true,         
-	SkinOriginalUI   = true,         
-	BrandChipOnOrig  = true,          
+	RenameOriginalUI = true,          -- đổi mọi chữ Teddy Hub -> Meows Hub by Lewx
+	RemoveDiscordYT  = true,          -- xoá link discord / youtube
+	SkinOriginalUI   = true,          -- phủ lớp kính lên UI gốc
+	BrandChipOnOrig  = true,          -- gắn logo mèo lên UI gốc
 
-	AutoStartOriginal = true,         
+	-- ---------- Engine gốc ----------
+	AutoStartOriginal = true,         -- tự chạy script Blox Fruits gốc
 }
 
+-- ============================================================================
+--  SERVICES
+-- ============================================================================
 local Players      = game:GetService("Players")
 local RunService   = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -52,7 +67,9 @@ local LocalPlayer  = Players.LocalPlayer
 
 local LINK_PATTERNS = { "discord", "youtu", "t.me/", "gg/", "http://", "https://" }
 
-
+-- ============================================================================
+--  HELPERS
+-- ============================================================================
 local function mk(class, props, parent)
 	local o = Instance.new(class)
 	if props then
@@ -76,7 +93,7 @@ local function stroke(parent, color, transparency, thickness)
 	s.Color = color or CONFIG.GlassStroke
 	s.Transparency = transparency or CONFIG.GlassStrokeAlpha
 	s.Thickness = thickness or 1
-	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	pcall(function() s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border end)
 	s.Parent = parent
 	return s
 end
@@ -92,17 +109,24 @@ local function hasLink(s)
 	return false
 end
 
-local function looksLikeHubName(s)
-	if s == nil then return false end
-	local low = string.lower(tostring(s))
-	if string.find(low, "meows hub", 1, true) then return true end
-	return (string.find(low, "hub", 1, true) ~= nil)
-		or (string.find(low, "blox", 1, true) ~= nil)
-		or (string.find(low, "fruit", 1, true) ~= nil)
-		or (string.find(low, "script", 1, true) ~= nil)
+local function brightness(c)
+	if not c then return 1 end
+	return (c.R * 0.299 + c.G * 0.587 + c.B * 0.114)
 end
 
+-- đổi chữ Teddy Hub -> Meows Hub by Lewx (mọi biến thể)
+local function rebrandText(s)
+	if type(s) ~= "string" then return s end
+	local out = s
+	out = string.gsub(out, "[Tt][Ee][Dd][Dd][Yy]%s*[Hh][Uu][Bb]", CONFIG.HubName)
+	out = string.gsub(out, "[Tt][Ee][Dd][Dd][Yy][Hh][Uu][Bb]", CONFIG.HubName)
+	out = string.gsub(out, "[Tt][Ee][Dd][Dd][Yy]", "Meows")
+	return out
+end
 
+-- ============================================================================
+--  LOGO MÈO PIXEL  (lưới 42 x 50 dựng từ ảnh gốc)
+-- ============================================================================
 local CAT_GRID = {
 	"..KKK.....................................",
 	".KPKKK.................KKK................",
@@ -199,7 +223,7 @@ local function makeCatLogo(parent, widthPx)
 end
 
 -- ============================================================================
---  VIỀN LED 7 MÀU CHẠY QUANH
+--  VIỀN LED 7 MÀU CHẠY QUANH  (UIStroke + UIGradient -> ôm khít panel)
 -- ============================================================================
 local RAINBOW = ColorSequence.new({
 	ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 70, 95)),
@@ -212,121 +236,65 @@ local RAINBOW = ColorSequence.new({
 	ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 70, 95)),
 })
 
-local Led = {}
-Led.active = {}
+local Led = { items = {} }
+local ledLoopStarted = false
 
--- Gắn viền LED 7 màu + đuốc chạy vòng quanh cho 1 frame
-function Led.attach(host, tag)
-	if not host or (tag and host:FindFirstChild("MeowsLED")) then return nil end
+function Led.attach(host, orig)
+	if not host then return nil end
+	if host:FindFirstChild("MeowsLEDStroke") then return nil end
 
-	local t = CONFIG.RainbowThickness or 2
+	local s = Instance.new("UIStroke")
+	s.Name = "MeowsLEDStroke"
+	s.Color = Color3.new(1, 1, 1)
+	s.Transparency = 0
+	s.Thickness = CONFIG.RainbowThickness or 2
+	pcall(function() s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border end)
+	pcall(function() s.LineJoinMode = Enum.LineJoinMode.Round end)
+	s.Parent = host
 
-	local box = Instance.new("Frame")
-	box.Name = "MeowsLED"
-	box.BackgroundTransparency = 1
-	box.BorderSizePixel = 0
-	box.Size = UDim2.new(1, 0, 1, 0)
-	box.Position = UDim2.new(0, 0, 0, 0)
-	box.ZIndex = 9999
-	box.ClipsDescendants = false
-	box.Parent = host
-	local bc = Instance.new("UICorner")
-	bc.CornerRadius = UDim.new(0, CONFIG.GlassCorner + 2)
-	bc.Parent = box
+	local g = Instance.new("UIGradient")
+	g.Name = "MeowsLEDGrad"
+	g.Color = RAINBOW
+	g.Rotation = 0
+	g.Parent = s
 
-	local sides = {
-		{ pos = UDim2.new(0, 0, 0, 0),     size = UDim2.new(1, 0, 0, t),   rot = -90, phase = 0.00 },
-		{ pos = UDim2.new(1, -t, 0, 0),    size = UDim2.new(0, t, 1, 0),   rot = -90, phase = 0.25 },
-		{ pos = UDim2.new(0, 0, 1, -t),    size = UDim2.new(1, 0, 0, t),   rot = 90,  phase = 0.50 },
-		{ pos = UDim2.new(0, 0, 0, 0),     size = UDim2.new(0, t, 1, 0),   rot = 90,  phase = 0.75 },
-	}
-
-	local grads = {}
-	for _, sd in ipairs(sides) do
-		-- halo (quầng sáng)
-		local halo = mk("Frame", {
-			BackgroundColor3 = Color3.new(1, 1, 1),
-			BackgroundTransparency = 0.72,
-			BorderSizePixel = 0,
-			Position = sd.pos,
-			Size = sd.size,
-			ZIndex = 9999,
-		}, box)
-		local gh = mk("UIGradient", { Color = RAINBOW, Rotation = sd.rot }, halo)
-
-		-- lõi LED
-		local core = mk("Frame", {
-			BackgroundColor3 = Color3.new(1, 1, 1),
-			BackgroundTransparency = 0,
-			BorderSizePixel = 0,
-			Position = sd.pos,
-			Size = sd.size,
-			ZIndex = 10000,
-		}, box)
-		local gc = mk("UIGradient", { Color = RAINBOW, Rotation = sd.rot }, core)
-
-		table.insert(grads, { g1 = gc, g2 = gh, phase = sd.phase })
-	end
-
-	-- đuốc LED chạy vòng quanh
-	local chase
-	if CONFIG.LEDChase then
-		chase = mk("Frame", {
-			Name = "LedChase",
-			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-			BackgroundTransparency = 0.05,
-			BorderSizePixel = 0,
-			Size = UDim2.new(0, 10, 0, 10),
-			Position = UDim2.new(0, 0, 0, 0),
-			ZIndex = 10001,
-		}, box)
-		corner(chase, 5)
-	end
-
-	local item = { box = box, grads = grads, host = host, chase = chase, offset = 0 }
-
-	item.conn = RunService.RenderStepped:Connect(function(dt)
-		if not item.box or not item.box.Parent then
-			pcall(function() item.conn:Disconnect() end)
-			return
-		end
-		item.offset = (item.offset + dt * CONFIG.RainbowSpeed) % 1
-		for _, gr in ipairs(grads) do
-			local off = -((item.offset + gr.phase) % 1)
-			gr.g1.Offset = Vector2.new(off, 0)
-			gr.g2.Offset = Vector2.new(off, 0)
-		end
-		if chase then
-			local size = host.AbsoluteSize
-			local w, h = size.X, size.Y
-			local per = 2 * (w + h)
-			if per > 0 then
-				local d = ((item.offset * 2) % 1) * per
-				local x, y
-				if d < w then
-					x, y = d, 0
-				elseif d < w + h then
-					x, y = w, d - w
-				elseif d < 2 * w + h then
-					x, y = w - (d - w - h), h
-				else
-					x, y = 0, h - (d - 2 * w - h)
-				end
-				chase.Position = UDim2.new(0, x - 5, 0, y - 5)
-			end
-		end
-	end)
-
-	table.insert(Led.active, item)
+	local item = { host = host, stroke = s, grad = g, off = math.random() }
+	table.insert(Led.items, item)
 	return item
 end
 
+function Led.start()
+	if ledLoopStarted then return end
+	ledLoopStarted = true
+	RunService.RenderStepped:Connect(function(dt)
+		for i = #Led.items, 1, -1 do
+			local it = Led.items[i]
+			local alive = it.host and it.host.Parent and it.grad and it.grad.Parent
+			if not alive then
+				table.remove(Led.items, i)
+			elseif CONFIG.RainbowBorder then
+				it.off = (it.off + dt * (CONFIG.RainbowSpeed or 0.3)) % 1
+				it.grad.Offset = Vector2.new(-it.off, 0)
+			end
+		end
+	end)
+end
+
 function Led.detachAll()
-	for i = #Led.active, 1, -1 do
-		local it = Led.active[i]
-		pcall(function() if it.conn then it.conn:Disconnect() end end)
-		pcall(function() if it.box then it.box:Destroy() end end)
-		Led.active[i] = nil
+	for i = #Led.items, 1, -1 do
+		local it = Led.items[i]
+		pcall(function() if it.stroke then it.stroke:Destroy() end end)
+		Led.items[i] = nil
+	end
+end
+
+function Led.detachOn(host)
+	for i = #Led.items, 1, -1 do
+		local it = Led.items[i]
+		if it.host == host then
+			pcall(function() if it.stroke then it.stroke:Destroy() end end)
+			table.remove(Led.items, i)
+		end
 	end
 end
 
@@ -334,29 +302,40 @@ end
 --  GLASS PANEL
 -- ============================================================================
 local function glassify(panel, cornerRadius)
-	panel.BackgroundColor3 = CONFIG.GlassTint
-	panel.BackgroundTransparency = CONFIG.GlassAlpha
-	if not panel:FindFirstChildOfClass("UICorner") then
-		corner(panel, cornerRadius or CONFIG.GlassCorner)
-	end
-	if not panel:FindFirstChildOfClass("UIStroke") then
-		stroke(panel, CONFIG.GlassStroke, CONFIG.GlassStrokeAlpha, 1)
-	end
-	if not panel:FindFirstChild("MeowsSheen") then
-		local sheen = Instance.new("UIGradient")
-		sheen.Name = "MeowsSheen"
-		sheen.Rotation = 90
-		sheen.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0.00, 0.86),
-			NumberSequenceKeypoint.new(0.35, 0.97),
-			NumberSequenceKeypoint.new(1.00, 0.90),
-		})
-		sheen.Parent = panel
-	end
+	if not panel then return end
+	pcall(function()
+		panel.BackgroundColor3 = CONFIG.GlassTint
+		panel.BackgroundTransparency = CONFIG.GlassAlpha
+	end)
+	pcall(function()
+		if not panel:FindFirstChildOfClass("UICorner") then
+			corner(panel, cornerRadius or CONFIG.GlassCorner)
+		end
+	end)
+	pcall(function()
+		if not panel:FindFirstChildOfClass("UIGradient") then
+			local sheen = Instance.new("UIGradient")
+			sheen.Name = "MeowsSheen"
+			sheen.Rotation = 90
+			sheen.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0.00, 0.78),
+				NumberSequenceKeypoint.new(0.16, 0.93),
+				NumberSequenceKeypoint.new(0.55, 0.97),
+				NumberSequenceKeypoint.new(1.00, 0.86),
+			})
+			sheen.Parent = panel
+		end
+	end)
+	pcall(function()
+		if not panel:FindFirstChild("MeowsGlassStroke") then
+			local st = stroke(panel, CONFIG.GlassStroke, CONFIG.GlassStrokeAlpha, 1)
+			st.Name = "MeowsGlassStroke"
+		end
+	end)
 end
 
 -- ============================================================================
---  SHELL  —  giao diện Meows Hub
+--  STATE
 -- ============================================================================
 local state = {
 	originalGui = nil,
@@ -365,6 +344,8 @@ local state = {
 	ledOn = CONFIG.RainbowBorder,
 	blurOn = CONFIG.ScreenBlur,
 	ui = nil,
+	main = nil,
+	mainArea = 0,
 }
 
 local function guiRoot()
@@ -384,7 +365,6 @@ local function setBlur(on)
 	if on then
 		if not blurObj then
 			blurObj = Instance.new("BlurEffect")
-			blurObj.Size = CONFIG.BlurSize
 			blurObj.Parent = Lighting
 		end
 		blurObj.Size = CONFIG.BlurSize
@@ -394,7 +374,7 @@ local function setBlur(on)
 	end
 end
 
--- ====== Quét link discord / youtube + đổi tên ======
+-- ====== Xoá link discord / youtube (ẩn phần tử, không phá cấu trúc) ======
 local function scrubLinks(root)
 	if not root then return 0 end
 	local n = 0
@@ -403,19 +383,27 @@ local function scrubLinks(root)
 		for _, d in ipairs(root:GetDescendants()) do table.insert(list, d) end
 	end)
 	for _, d in ipairs(list) do
-		local killed = false
-		local okT, txt = pcall(function() return d.Text end)
-		if okT and txt and hasLink(txt) then killed = true end
-		if not killed and hasLink(d.Name) then killed = true end
-		if killed then
-			pcall(function() d:Destroy() end)
-			n = n + 1
+		if d and d.Parent then
+			local okT, txt = pcall(function() return d.Text end)
+			local hit = (okT and type(txt) == "string" and hasLink(txt)) or hasLink(d.Name)
+			if hit then
+				local isText = d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox")
+					or d:IsA("ImageButton") or d:IsA("ImageLabel")
+				if isText then
+					pcall(function() d.Visible = false end)
+					pcall(function() if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then d.Text = "" end end)
+					n = n + 1
+				else
+					pcall(function() d.Name = "MeowsHidden" end)
+				end
+			end
 		end
 	end
 	return n
 end
 
-local function renameHubTexts(root, mainFrame)
+-- ====== Đổi tên Teddy Hub -> Meows Hub by Lewx (toàn bộ) ======
+local function rebrandTree(root)
 	if not root then return 0 end
 	local n = 0
 	local list = {}
@@ -423,118 +411,246 @@ local function renameHubTexts(root, mainFrame)
 		for _, d in ipairs(root:GetDescendants()) do table.insert(list, d) end
 	end)
 	for _, d in ipairs(list) do
-		local okT, txt = pcall(function() return d.Text end)
-		if okT and txt and #tostring(txt) > 1 and looksLikeHubName(txt) then
-			local ok, changed = pcall(function()
-				if mainFrame then
-					local dy = d.AbsolutePosition.Y - mainFrame.AbsolutePosition.Y
-					if dy < 0 or dy > 80 then return false end
+		if d and d.Parent then
+			local okT, txt = pcall(function() return d.Text end)
+			if okT and type(txt) == "string" then
+				local new = rebrandText(txt)
+				if new ~= txt then
+					pcall(function() d.Text = new end)
+					n = n + 1
 				end
-				d.Text = CONFIG.HubName
-				return true
-			end)
-			if ok and changed then n = n + 1 end
+			end
+			if type(d.Name) == "string" and string.find(string.lower(d.Name), "teddy", 1, true) then
+				pcall(function() d.Name = rebrandText(d.Name) end)
+			end
 		end
 	end
 	return n
 end
 
--- ====== Phủ kính lên UI gốc ======
-local function skinElement(d)
-	local cls = d.ClassName
-	if cls == "Frame" or cls == "ScrollingFrame" or cls == "TextButton" or cls == "CanvasGroup" then
-		local ok, bt = pcall(function() return d.BackgroundTransparency end)
-		if ok and bt ~= nil and bt < 0.9 then
-			pcall(function()
-				d.BackgroundColor3 = CONFIG.GlassTint
-				d.BackgroundTransparency = math.clamp(bt + 0.26, 0, 1)
-			end)
-		end
-		if not d:FindFirstChildOfClass("UICorner") then
-			pcall(function() corner(d, 12) end)
-		end
-	elseif cls == "TextLabel" or cls == "TextButton" then
-		pcall(function() d.TextColor3 = CONFIG.TextMain end)
+-- ====== Tìm khung chính của UI gốc (bỏ qua nền full-screen) ======
+local function screenSize()
+	local cam = workspace.CurrentCamera
+	if cam then
+		local ok, v = pcall(function() return cam.ViewportSize end)
+		if ok and v then return v end
 	end
+	return Vector2.new(1280, 720)
 end
 
-local function skinTree(root)
-	if not root then return end
-	local list = {}
-	pcall(function()
-		for _, d in ipairs(root:GetDescendants()) do table.insert(list, d) end
-	end)
-	for _, d in ipairs(list) do
-		pcall(skinElement, d)
-	end
-end
-
--- ====== Tìm khung chính của UI gốc ======
-local function findMainFrame(gui)
+local function findMainPanel(gui)
+	local vp = screenSize()
+	local screenArea = math.max(1, vp.X * vp.Y)
 	local best, bestArea = nil, 0
+	local fb, fbArea = nil, 0
 	pcall(function()
 		for _, d in ipairs(gui:GetDescendants()) do
-			if d:IsA("Frame") or d:IsA("CanvasGroup") or d:IsA("ImageLabel") then
+			if (d:IsA("Frame") or d:IsA("CanvasGroup") or d:IsA("ImageLabel")) and d.Visible then
 				local s = d.AbsoluteSize
 				local area = s.X * s.Y
-				if area > bestArea then
-					bestArea = area
-					best = d
+				local bt
+				if d:IsA("ImageLabel") then
+					bt = d.ImageTransparency
+				else
+					bt = d.BackgroundTransparency
+				end
+				if bt ~= nil and bt < 0.95 and area >= 6000 then
+					if area <= screenArea * 0.72 then
+						if area > bestArea then best, bestArea = d, area end
+					elseif area <= screenArea * 0.985 and area > fbArea then
+						fb, fbArea = d, area
+					end
 				end
 			end
 		end
 	end)
-	return best
+	if not best and fb then best, bestArea = fb, fbArea end
+	return best, bestArea
 end
 
--- ====== Chip thương hiệu gắn lên UI gốc ======
-local function brandChip(mainFrame)
-	if not mainFrame or mainFrame:FindFirstChild("MeowsBrandChip") then return end
-	local chip = mk("Frame", {
-		Name = "MeowsBrandChip",
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 6, 0, 4),
-		Size = UDim2.new(0, 44, 0, 50),
-		ZIndex = 60,
-	}, mainFrame)
-	pcall(function() makeCatLogo(chip, 42) end)
+-- ====== Skin 1 phần tử ======
+local function darkBackdrop(d)
+	local p = d
+	local depth = 0
+	while p and depth < 6 do
+		local okB, bt = pcall(function() return p.BackgroundTransparency end)
+		local okC, c = pcall(function() return p.BackgroundColor3 end)
+		if okB and okC and bt ~= nil and c ~= nil and bt < 0.9 and brightness(c) < 0.45 then
+			return true
+		end
+		p = p.Parent
+		depth = depth + 1
+	end
+	return false
+end
+
+local function restyleText(d)
+	if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+		pcall(function()
+			if brightness(d.TextColor3) < 0.55 and darkBackdrop(d) then
+				d.TextColor3 = CONFIG.TextMain
+			end
+		end)
+	end
+end
+
+local function skinElement(d, mainArea)
+	if not d or not d.Parent then return end
+	local cls = d.ClassName
+	if cls == "Frame" or cls == "ScrollingFrame" or cls == "CanvasGroup" or cls == "ImageLabel" then
+		local s = d.AbsoluteSize
+		local area = s.X * s.Y
+		if mainArea and mainArea > 0 and area >= mainArea * 0.10 then
+			if state.skinOn then pcall(glassify, d, 14) end
+			if state.ledOn then pcall(Led.attach, d, true) end
+		elseif mainArea and mainArea > 0 and area >= mainArea * 0.02 then
+			if state.skinOn then pcall(glassify, d, 12) end
+		elseif cls == "Frame" and area >= 200 and area < 6000 then
+			pcall(function()
+				if not d:FindFirstChildOfClass("UICorner") then corner(d, 8) end
+			end)
+		end
+	elseif cls == "TextLabel" or cls == "TextButton" or cls == "TextBox" then
+		restyleText(d)
+	end
+end
+
+-- ====== Gắn logo mèo lên UI gốc ======
+local function placeCatLogo(main)
+	if not main then return false end
+
+	local target, targetArea = nil, 0
+	pcall(function()
+		local mp = main.AbsolutePosition
+		for _, d in ipairs(main:GetDescendants()) do
+			if d:IsA("ImageLabel") and d.Visible then
+				local s = d.AbsoluteSize
+				local p = d.AbsolutePosition
+				if s.X >= 16 and s.X <= 120 and s.Y >= 16 and s.Y <= 120
+					and math.abs(s.X - s.Y) <= 40
+					and (p.Y - mp.Y) <= 110 and (p.X - mp.X) <= 260 then
+					local a = s.X * s.Y
+					if a > targetArea then target, targetArea = d, a end
+				end
+			end
+		end
+	end)
+
+	if target then
+		if target:FindFirstChild("MeowsCatLogo") then return true end
+		local size = target.AbsoluteSize
+		pcall(function()
+			target.ImageTransparency = 1
+			target.BackgroundTransparency = 1
+			local w = math.clamp(size.X, 18, 64)
+			local logo = makeCatLogo(target, w)
+			logo.AnchorPoint = Vector2.new(0.5, 0.5)
+			logo.Position = UDim2.new(0.5, 0, 0.5, 0)
+		end)
+		return true
+	end
+
+	if not main:FindFirstChild("MeowsBrandChip") then
+		local chip = mk("Frame", {
+			Name = "MeowsBrandChip",
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, -10, 1, -8),
+			Size = UDim2.new(0, 26, 0, 30),
+			ZIndex = 60,
+		}, main)
+		pcall(function() makeCatLogo(chip, 26) end)
+	end
+	return false
+end
+
+-- ====== Áp toàn bộ skin + rebrand lên 1 ScreenGui gốc ======
+local function applyAll(gui)
+	if not gui then return end
+	if CONFIG.RemoveDiscordYT then pcall(scrubLinks, gui) end
+	if CONFIG.RenameOriginalUI then pcall(rebrandTree, gui) end
+
+	local main, area = findMainPanel(gui)
+	state.main, state.mainArea = main, area
+	if not main then return end
+
+	if state.skinOn then
+		pcall(function()
+			glassify(main, CONFIG.GlassCorner)
+			local subs = {}
+			for _, d in ipairs(main:GetDescendants()) do
+				if d ~= main and d.Visible and (d:IsA("Frame") or d:IsA("CanvasGroup") or d:IsA("ScrollingFrame")) then
+					local s = d.AbsoluteSize
+					local a = s.X * s.Y
+					if a >= area * 0.08 and d.BackgroundTransparency < 0.92 then
+						table.insert(subs, { d = d, a = a })
+					end
+				end
+			end
+			table.sort(subs, function(x, y) return x.a > y.a end)
+			for i = 1, math.min(#subs, 5) do
+				glassify(subs[i].d, 12)
+			end
+			for _, d in ipairs(main:GetDescendants()) do
+				restyleText(d)
+			end
+		end)
+	end
+
+	if state.ledOn then
+		pcall(Led.attach, main, true)
+		pcall(function()
+			local n = 0
+			for _, d in ipairs(main:GetDescendants()) do
+				if d ~= main and (d:IsA("Frame") or d:IsA("CanvasGroup") or d:IsA("ScrollingFrame")) then
+					local s = d.AbsoluteSize
+					if s.X * s.Y >= area * 0.15 and n < 2 then
+						Led.attach(d, true)
+						n = n + 1
+					end
+				end
+			end
+		end)
+	end
+
+	if CONFIG.BrandChipOnOrig then pcall(placeCatLogo, main) end
 end
 
 -- ====== Adopt UI gốc ======
 local function adoptGui(gui)
-	if gui == state.ui then return end
+	if gui == state.ui or not gui then return end
 	state.originalGui = gui
-	task.wait(0.8)
-	pcall(function()
-		if CONFIG.RemoveDiscordYT then scrubLinks(gui) end
-		local main = findMainFrame(gui)
-		if CONFIG.RenameOriginalUI then renameHubTexts(gui, main) end
-		if state.skinOn then skinTree(gui) end
-		if main then
-			if state.ledOn then
-				pcall(function()
-					if not main:FindFirstChild("MeowsLED") then
-						pcall(function() corner(main, CONFIG.GlassCorner + 2) end)
-						Led.attach(main, true)
-					end
-				end)
-			end
-			if CONFIG.BrandChipOnOrig then pcall(brandChip, main) end
-		end
-	end)
-	-- bắt các phần tử sinh sau (text link muộn, tiêu đề muộn...)
+	task.wait(0.6)
+	pcall(applyAll, gui)
+
+	-- bắt phần tử sinh sau (tab mới, tiêu đề muộn, link muộn...)
 	pcall(function()
 		gui.DescendantAdded:Connect(function(d)
 			task.defer(function()
 				pcall(function()
-					local okT, txt = pcall(function() return d.Text end)
-					if CONFIG.RemoveDiscordYT and ((okT and txt and hasLink(txt)) or hasLink(d.Name)) then
-						d:Destroy()
-						return
+					if not d or not d.Parent then return end
+					if CONFIG.RemoveDiscordYT and hasLink(d.Name) then
+						d.Name = "MeowsHidden"
 					end
-					if state.skinOn then skinElement(d) end
-					if CONFIG.RenameOriginalUI and okT and txt and looksLikeHubName(txt) then
-						d.Text = CONFIG.HubName
+					local okT, txt = pcall(function() return d.Text end)
+					if okT and type(txt) == "string" then
+						if CONFIG.RemoveDiscordYT and hasLink(txt) then
+							if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+								d.Visible = false
+								d.Text = ""
+							end
+							return
+						end
+						if CONFIG.RenameOriginalUI then
+							local new = rebrandText(txt)
+							if new ~= txt then d.Text = new end
+						end
+					end
+					if type(d.Name) == "string" and string.find(string.lower(d.Name), "teddy", 1, true) then
+						d.Name = rebrandText(d.Name)
+					end
+					if state.skinOn or state.ledOn then
+						skinElement(d, state.mainArea)
 					end
 				end)
 			end)
@@ -549,7 +665,7 @@ local function startWatcher()
 	watcherStart = true
 	task.spawn(function()
 		local known = {}
-		for i = 1, 240 do   -- dò trong 60s
+		for i = 1, 480 do   -- dò trong ~2 phút
 			local roots = {}
 			pcall(function() table.insert(roots, game:GetService("CoreGui")) end)
 			pcall(function() if gethui then table.insert(roots, gethui()) end end)
@@ -558,11 +674,9 @@ local function startWatcher()
 				local ok, kids = pcall(function() return rt:GetChildren() end)
 				if ok and kids then
 					for _, k in ipairs(kids) do
-						if k.ClassName == "ScreenGui" and k ~= state.ui then
-							if not known[k] then
-								known[k] = true
-								if i > 1 then adoptGui(k) end
-							end
+						if k.ClassName == "ScreenGui" and k ~= state.ui and not known[k] then
+							known[k] = true
+							task.spawn(adoptGui, k)
 						end
 					end
 				end
@@ -681,7 +795,7 @@ local function buildUI()
 	local win = mk("Frame", {
 		Name = "MeowsWindow",
 		Position = UDim2.new(0, 34, 0, 46),
-		Size = UDim2.new(0, 400, 0, 348),
+		Size = UDim2.new(0, 400, 0, 388),
 		BackgroundColor3 = CONFIG.GlassTint,
 		BackgroundTransparency = CONFIG.GlassAlpha,
 		BorderSizePixel = 0,
@@ -762,13 +876,8 @@ local function buildUI()
 	makeToggle(win, 100, "Viền LED 7 màu", CONFIG.RainbowBorder, function(on)
 		state.ledOn = on
 		if on then
-			Led.attach(win, true)
-			if state.originalGui then
-				pcall(function()
-					local main = findMainFrame(state.originalGui)
-					if main then Led.attach(main, true) end
-				end)
-			end
+			Led.attach(win, false)
+			if state.main then Led.attach(state.main, true) end
 		else
 			Led.detachAll()
 		end
@@ -779,9 +888,9 @@ local function buildUI()
 		setBlur(on)
 	end)
 
-	makeToggle(win, 172, "Skin UI gốc", CONFIG.SkinOriginalUI, function(on)
+	makeToggle(win, 172, "Skin + đổi tên UI gốc", CONFIG.SkinOriginalUI, function(on)
 		state.skinOn = on
-		if on and state.originalGui then skinTree(state.originalGui) end
+		if on and state.originalGui then pcall(applyAll, state.originalGui) end
 	end)
 
 	-- nút chức năng
@@ -802,6 +911,15 @@ local function buildUI()
 		local n = 0
 		if state.originalGui then n = scrubLinks(state.originalGui) end
 		setStatus(n > 0 and ("Đã xoá " .. n .. " mục có link") or "Không còn link nào", CONFIG.TextSub)
+	end)
+
+	makeButton(win, "Áp lại skin + đổi tên", 18, 300, 364, 34, function()
+		if state.originalGui then
+			applyAll(state.originalGui)
+			setStatus("Đã áp lại skin + đổi tên ✔", Color3.fromRGB(150, 255, 185))
+		else
+			setStatus("Chưa thấy UI gốc", CONFIG.TextSub)
+		end
 	end)
 
 	-- footer
@@ -909,11 +1027,13 @@ end
 -- ============================================================================
 --  KHỞI ĐỘNG
 -- ============================================================================
+Led.start()
 buildUI()
 if CONFIG.ScreenBlur then setBlur(true) end
-if CONFIG.RainbowBorder then Led.attach(state.win, true) end
+if CONFIG.RainbowBorder then Led.attach(state.win, false) end
 startWatcher()
 if CONFIG.AutoStartOriginal then task.spawn(App.runOriginal) end
+
 
 -- ============================================================================
 --  ORIGINAL ENGINE SOURCE  —  Blox Fruits (obfuscated, kept 100% intact)
